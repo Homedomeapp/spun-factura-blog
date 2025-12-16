@@ -1,0 +1,322 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+// Get all non-draft posts, sorted by date
+const allPosts = await getCollection('blog');
+const posts = allPosts
+  .filter(post => !post.data.draft)
+  .sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime());
+
+// Group by category
+const categories = ['Verifactu', 'Presupuestos', 'Gestión', 'Marketplace'] as const;
+
+const formatDate = (dateStr: string) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('es-ES', { 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+};
+---
+
+<Base 
+  title="Blog - Facturación y Gestión para Construcción" 
+  description="Guías, tutoriales y recursos sobre facturación electrónica, Verifactu, presupuestos de obra y gestión de proyectos de construcción en España."
+>
+  <Header />
+  
+  <main class="blog-page">
+    <!-- Hero -->
+    <header class="blog-hero">
+      <div class="container">
+        <span class="badge">📚 Recursos para profesionales</span>
+        <h1>Blog SPUN Factura</h1>
+        <p class="hero-subtitle">
+          Todo lo que necesitas saber sobre facturación electrónica, Verifactu, 
+          presupuestos de obra y gestión de proyectos de construcción.
+        </p>
+      </div>
+    </header>
+    
+    <!-- Featured Post (latest) -->
+    {posts.length > 0 && (
+      <section class="featured-section">
+        <div class="container">
+          <article class="featured-post">
+            <div class="featured-content">
+              <span class="tag">{posts[0].data.category}</span>
+              <h2>
+                <a href={`/blog/${posts[0].slug}`}>{posts[0].data.title}</a>
+              </h2>
+              <p>{posts[0].data.description}</p>
+              <div class="featured-meta">
+                <span>{formatDate(posts[0].data.publishedDate)}</span>
+                {posts[0].data.readingTime && (
+                  <span>· {posts[0].data.readingTime} min de lectura</span>
+                )}
+              </div>
+              <a href={`/blog/${posts[0].slug}`} class="btn btn-primary">
+                Leer artículo →
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+    )}
+    
+    <!-- All Posts Grid -->
+    <section class="posts-section">
+      <div class="container">
+        <h2 class="section-title">Todos los artículos</h2>
+        
+        {posts.length > 1 ? (
+          <div class="posts-grid">
+            {posts.slice(1).map((post) => (
+              <article class="post-card card">
+                <a href={`/blog/${post.slug}`}>
+                  <span class="tag">{post.data.category}</span>
+                  <h3>{post.data.title}</h3>
+                  <p>{post.data.description}</p>
+                  <div class="post-card-meta">
+                    <span>{formatDate(post.data.publishedDate)}</span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        ) : posts.length === 0 ? (
+          <div class="empty-state">
+            <p>Próximamente: artículos sobre facturación electrónica, Verifactu y gestión de obras.</p>
+            <a href="/#form" class="btn btn-secondary">Suscribirse a novedades</a>
+          </div>
+        ) : null}
+      </div>
+    </section>
+    
+    <!-- Category Filter (when there are more posts) -->
+    {posts.length > 5 && (
+      <section class="categories-section">
+        <div class="container">
+          <h2 class="section-title">Por categoría</h2>
+          <div class="categories-grid">
+            {categories.map((category) => {
+              const categoryPosts = posts.filter(p => p.data.category === category);
+              return categoryPosts.length > 0 && (
+                <div class="category-block">
+                  <h3>{category}</h3>
+                  <ul>
+                    {categoryPosts.slice(0, 4).map((post) => (
+                      <li>
+                        <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+  
+  <Footer />
+</Base>
+
+<style>
+  .blog-page {
+    min-height: 100vh;
+  }
+  
+  /* Hero */
+  .blog-hero {
+    padding: 4rem 0 3rem;
+    background: var(--color-bg-alt);
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+  }
+  
+  .blog-hero .badge {
+    margin-bottom: 1rem;
+  }
+  
+  .blog-hero h1 {
+    margin-bottom: 1rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  
+  /* Featured */
+  .featured-section {
+    padding: 3rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .featured-post {
+    background: var(--color-bg-section);
+    border: 1px solid var(--color-primary-light);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+  }
+  
+  .featured-content .tag {
+    margin-bottom: 1rem;
+  }
+  
+  .featured-content h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1.75rem;
+  }
+  
+  .featured-content h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  
+  .featured-content h2 a:hover {
+    color: var(--color-primary-dark);
+  }
+  
+  .featured-content p {
+    font-size: 1.0625rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+    max-width: 600px;
+  }
+  
+  .featured-meta {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Posts Grid */
+  .posts-section {
+    padding: 3rem 0;
+  }
+  
+  .section-title {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .post-card {
+    padding: 1.5rem;
+  }
+  
+  .post-card a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  
+  .post-card .tag {
+    margin-bottom: 0.75rem;
+  }
+  
+  .post-card h3 {
+    font-size: 1.125rem;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+  
+  .post-card p {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .post-card-meta {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+  
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: var(--color-bg-alt);
+    border-radius: var(--radius);
+  }
+  
+  .empty-state p {
+    margin-bottom: 1.5rem;
+    color: var(--color-text-muted);
+  }
+  
+  /* Categories */
+  .categories-section {
+    padding: 3rem 0;
+    background: var(--color-bg-alt);
+  }
+  
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2rem;
+  }
+  
+  .category-block h3 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-primary);
+  }
+  
+  .category-block ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .category-block li {
+    margin-bottom: 0.5rem;
+  }
+  
+  .category-block a {
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  
+  .category-block a:hover {
+    color: var(--color-primary-dark);
+  }
+  
+  @media (max-width: 768px) {
+    .blog-hero {
+      padding: 2.5rem 0 2rem;
+    }
+    
+    .featured-post {
+      padding: 1.5rem;
+    }
+    
+    .posts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  currentCategory: string;
+  currentSlug: string;
+}
+
+const { currentCategory, currentSlug } = Astro.props;
+
+// Get all posts in the same category, excluding current
+const allPosts = await getCollection('blog');
+const relatedPosts = allPosts
+  .filter(post => 
+    post.data.category === currentCategory && 
+    `/blog/${post.slug}` !== currentSlug &&
+    !post.data.draft
+  )
+  .sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime())
+  .slice(0, 3);
+---
+
+{relatedPosts.length > 0 && (
+  <nav class="related-posts">
+    <h4>Artículos relacionados</h4>
+    <ul>
+      {relatedPosts.map((post) => (
+        <li>
+          <a href={`/blog/${post.slug}`}>
+            <span class="related-title">{post.data.title}</span>
+            <span class="related-arrow">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .related-posts {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: var(--color-bg-alt);
+    border-radius: var(--radius);
+  }
+  
+  .related-posts h4 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+  }
+  
+  .related-posts ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .related-posts li {
+    margin-bottom: 0.75rem;
+  }
+  
+  .related-posts li:last-child {
+    margin-bottom: 0;
+  }
+  
+  .related-posts a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  
+  .related-posts a:hover {
+    border-color: var(--color-primary);
+    transform: translateX(4px);
+  }
+  
+  .related-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  
+  .related-arrow {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+</style>

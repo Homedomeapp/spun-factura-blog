@@ -1,0 +1,76 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const { 
+  title, 
+  description, 
+  canonical,
+  ogImage = '/og-default.jpg',
+  type = 'website',
+  publishedTime,
+  modifiedTime
+} = Astro.props;
+
+const siteUrl = 'https://factura.spun.es';
+const fullCanonical = canonical || Astro.url.href;
+const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary Meta Tags -->
+    <title>{title} | SPUN Factura</title>
+    <meta name="title" content={`${title} | SPUN Factura`}>
+    <meta name="description" content={description}>
+    <link rel="canonical" href={fullCanonical}>
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type}>
+    <meta property="og:url" content={fullCanonical}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content={fullOgImage}>
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:site_name" content="SPUN Factura">
+    
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content={fullCanonical}>
+    <meta property="twitter:title" content={title}>
+    <meta property="twitter:description" content={description}>
+    <meta property="twitter:image" content={fullOgImage}>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    
+    <!-- Sitemap -->
+    <link rel="sitemap" href="/sitemap-index.xml">
+    
+    <style is:global>
+      @import '../styles/global.css';
+    </style>
+</head>
+<body>
+    <slot />
+</body>
+</html>

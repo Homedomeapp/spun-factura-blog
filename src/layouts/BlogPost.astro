@@ -1,0 +1,212 @@
+---
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import CTABox from '../components/CTABox.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description: string;
+    publishedDate: string;
+    updatedDate?: string;
+    author?: string;
+    category: string;
+    tags?: string[];
+    ogImage?: string;
+    readingTime?: number;
+    // FAQ schema: array de { question, answer }
+    faq?: { question: string; answer: string }[];
+  };
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { frontmatter, headings } = Astro.props;
+const { title, description, publishedDate, updatedDate, category, tags, ogImage, readingTime, faq } = frontmatter;
+
+// Format dates for display
+const formatDate = (dateStr: string) => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('es-ES', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+};
+
+// Schema.org Article markup
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": title,
+  "description": description,
+  "image": ogImage ? `https://factura.spun.es${ogImage}` : undefined,
+  "author": {
+    "@type": "Organization",
+    "name": "SPUN",
+    "url": "https://spun.es"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SPUN",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://factura.spun.es/favicon.svg"
+    }
+  },
+  "datePublished": publishedDate,
+  "dateModified": updatedDate || publishedDate,
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": Astro.url.href
+  }
+};
+
+// Schema.org FAQ markup (solo si hay FAQs definidas en frontmatter)
+const faqSchema = faq && faq.length > 0 ? {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faq.map(item => ({
+    "@type": "Question",
+    "name": item.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.answer
+    }
+  }))
+} : null;
+---
+
+<Base 
+  title={title} 
+  description={description}
+  type="article"
+  publishedTime={publishedDate}
+  modifiedTime={updatedDate}
+  ogImage={ogImage}
+>
+  <Header />
+  
+  <main>
+    <article class="blog-post">
+      <!-- Article Header -->
+      <header class="post-header">
+        <div class="container container--narrow">
+          <div class="post-meta">
+            <span class="tag">{category}</span>
+            <span class="post-date">{formatDate(publishedDate)}</span>
+            {readingTime && <span class="reading-time">· {readingTime} min de lectura</span>}
+          </div>
+          <h1>{title}</h1>
+          <p class="post-excerpt">{description}</p>
+          {updatedDate && updatedDate !== publishedDate && (
+            <p class="post-updated">
+              <em>Actualizado: {formatDate(updatedDate)}</em>
+            </p>
+          )}
+        </div>
+      </header>
+      
+      <!-- Table of Contents (for long articles) -->
+      {headings.length > 3 && (
+        <aside class="toc-wrapper">
+          <div class="container container--narrow">
+            <TableOfContents headings={headings} />
+          </div>
+        </aside>
+      )}
+      
+      <!-- Article Content -->
+      <div class="post-content">
+        <div class="container container--narrow">
+          <div class="article-content">
+            <slot />
+          </div>
+          
+          <!-- CTA after content -->
+          <CTABox />
+          
+          <!-- Related Posts -->
+          <RelatedPosts currentCategory={category} currentSlug={Astro.url.pathname} />
+        </div>
+      </div>
+    </article>
+  </main>
+  
+  <Footer />
+  
+  <!-- Schema.org JSON-LD: Article -->
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  
+  <!-- Schema.org JSON-LD: FAQ (solo si existe) -->
+  {faqSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  )}
+</Base>
+
+<style>
+  .blog-post {
+    padding-bottom: 4rem;
+  }
+  
+  .post-header {
+    padding: 4rem 0 2rem;
+    background: var(--color-bg-alt);
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+  }
+  
+  .post-date {
+    color: var(--color-text-muted);
+  }
+  
+  .reading-time {
+    color: var(--color-text-muted);
+  }
+  
+  .post-header h1 {
+    margin-bottom: 1rem;
+  }
+  
+  .post-excerpt {
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+  
+  .post-updated {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  
+  .toc-wrapper {
+    padding: 1.5rem 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .post-content {
+    padding-top: 2.5rem;
+  }
+  
+  @media (max-width: 768px) {
+    .post-header {
+      padding: 2.5rem 0 1.5rem;
+    }
+    
+    .post-meta {
+      flex-wrap: wrap;
+    }
+  }
+</style>

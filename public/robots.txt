@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://factura.spun.es/sitemap-index.xml
