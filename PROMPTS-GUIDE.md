@@ -142,8 +142,8 @@ Para que el FAQ schema se genere automáticamente:
 ---
 title: "Título del artículo"
 description: "Descripción SEO"
-publishedDate: "2024-12-16"
-updatedDate: "2024-12-16"
+publishedDate: "2025-12-16"
+updatedDate: "2025-12-16"
 category: "Verifactu"
 tags: ["tag1", "tag2"]
 readingTime: 8
@@ -229,4 +229,4 @@ El contenido sin distribución = crecimiento lento.
 
 ---
 
-*Última actualización: Diciembre 2024*
+*Última actualización: Diciembre 2025*

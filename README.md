@@ -69,8 +69,8 @@ Crea `.mdx` en `src/content/blog/` con este frontmatter:
 ---
 title: "Título del artículo"
 description: "Descripción SEO (~155 caracteres)"
-publishedDate: "2024-12-16"
-updatedDate: "2024-12-16"
+publishedDate: "2025-12-16"
+updatedDate: "2025-12-16"
 category: "Verifactu"
 tags: ["tag1", "tag2"]
 readingTime: 8
@@ -166,4 +166,4 @@ Esto aparecerá en los resultados de Google como "Preguntas frecuentes".
 
 ---
 
-*Última actualización: Diciembre 2024*
+*Última actualización: Diciembre 2025*

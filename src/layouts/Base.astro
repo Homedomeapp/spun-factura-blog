@@ -7,21 +7,23 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  noindex?: boolean;
 }
 
 const { 
   title, 
   description, 
   canonical,
-  ogImage = '/og-default.jpg',
+  ogImage,
   type = 'website',
   publishedTime,
-  modifiedTime
+  modifiedTime,
+  noindex = false
 } = Astro.props;
 
 const siteUrl = 'https://factura.spun.es';
 const fullCanonical = canonical || Astro.url.href;
-const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+const fullOgImage = ogImage ? (ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`) : null;
 ---
 
 <!DOCTYPE html>
@@ -35,13 +37,14 @@ const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}
     <meta name="title" content={`${title} | SPUN Factura`}>
     <meta name="description" content={description}>
     <link rel="canonical" href={fullCanonical}>
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={type}>
     <meta property="og:url" content={fullCanonical}>
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
-    <meta property="og:image" content={fullOgImage}>
+    {fullOgImage && <meta property="og:image" content={fullOgImage} />}
     <meta property="og:locale" content="es_ES">
     <meta property="og:site_name" content="SPUN Factura">
     
@@ -53,7 +56,7 @@ const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}
     <meta property="twitter:url" content={fullCanonical}>
     <meta property="twitter:title" content={title}>
     <meta property="twitter:description" content={description}>
-    <meta property="twitter:image" content={fullOgImage}>
+    {fullOgImage && <meta property="twitter:image" content={fullOgImage} />}
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
